@@ -1,0 +1,17 @@
+package com.stockpickup.common.model;
+
+public enum SectorContext {
+    TECHNOLOGY,
+    HEALTHCARE,
+    FINANCIALS,
+    CONSUMER_DISCRETIONARY,
+    COMMUNICATION_SERVICES,
+    INDUSTRIALS,
+    CONSUMER_STAPLES,
+    ENERGY,
+    UTILITIES,
+    REAL_ESTATE,
+    MATERIALS,
+    AI_INFRASTRUCTURE,
+    OTHER
+}

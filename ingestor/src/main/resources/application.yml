@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: ingestor
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: localhost:19092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+resilience4j.ratelimiter:
+  instances:
+    fmpRateLimiter:
+      limitForPeriod: 250
+      limitRefreshPeriod: 1d
+      timeoutDuration: 0s
+      registerHealthIndicator: true
+
+fmp:
+  api:
+    key: ${FMP_API_KEY}
+    base-url: https://financialmodelingprep.com/api/v3

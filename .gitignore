@@ -1,0 +1,9 @@
+target/
+*.class
+.mvn/
+mvnw*
+.idea/
+*.iml
+.DS_Store
+.env
+repomix-output.xml
