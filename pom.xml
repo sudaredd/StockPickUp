@@ -22,7 +22,7 @@
 		<java.version>25</java.version>
 		<maven.compiler.source>25</maven.compiler.source>
 		<maven.compiler.target>25</maven.compiler.target>
-		<spring-ai.version>2.0.0-RC1</spring-ai.version>
+		<spring-ai.version>2.0.0-M6</spring-ai.version>
 		<ta4j.version>0.15</ta4j.version>
 	</properties>
 

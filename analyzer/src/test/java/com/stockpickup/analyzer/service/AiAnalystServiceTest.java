@@ -5,13 +5,21 @@ import com.stockpickup.common.model.SectorContext;
 import com.stockpickup.common.model.StockSnapshot;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -20,20 +28,27 @@ class AiAnalystServiceTest {
 
     @Test
     void testAnalyzeReturnsValidProposal() {
-        ChatClient chatClient = mock(ChatClient.class);
-        ChatClient.Builder builder = mock(ChatClient.Builder.class);
-        when(builder.build()).thenReturn(chatClient);
+        // 1. Mock ChatModel
+        ChatModel chatModel = mock(ChatModel.class);
+        
+        // 2. Mock response as JSON (to be parsed by ChatClient.entity())
+        String jsonResponse = """
+                {
+                  "ticker": "NVDA",
+                  "action": "BUY",
+                  "reasoning": "Strong AI sector growth",
+                  "confidenceScore": 95
+                }
+                """;
+        Generation generation = new Generation(new AssistantMessage(jsonResponse));
+        ChatResponse chatResponse = new ChatResponse(List.of(generation));
+        
+        when(chatModel.call(any(Prompt.class))).thenReturn(chatResponse);
+        when(chatModel.getDefaultOptions()).thenReturn(OpenAiChatOptions.builder().build());
 
-        ChatClient.RequestSpec requestSpec = mock(ChatClient.RequestSpec.class);
-        ChatClient.CallResponseSpec callResponseSpec = mock(ChatClient.CallResponseSpec.class);
-
-        when(chatClient.prompt()).thenReturn(requestSpec);
-        when(requestSpec.user(anyString())).thenReturn(requestSpec);
-        when(requestSpec.call()).thenReturn(callResponseSpec);
-
-        StockProposal mockProposal = new StockProposal("NVDA", "BUY", "Strong AI sector growth", 95);
-        when(callResponseSpec.entity(StockProposal.class)).thenReturn(mockProposal);
-
+        // 3. Use ChatClient.Builder with mock ChatModel
+        ChatClient.Builder builder = ChatClient.builder(chatModel);
+        
         AiAnalystService service = new AiAnalystService(builder);
 
         StockSnapshot snapshot = new StockSnapshot(

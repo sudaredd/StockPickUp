@@ -22,10 +22,10 @@ public class TechnicalAnalysisService {
         double simulatedPrice = currentPrice * 0.9;
         for (int i = 0; i < 13; i++) {
             simulatedPrice += (currentPrice - simulatedPrice) / (14 - i); 
-            series.addBar(time.plusDays(i), Duration.ofDays(1), simulatedPrice, simulatedPrice, simulatedPrice, simulatedPrice, 1000);
+            series.addBar(time.plusDays(i), simulatedPrice, simulatedPrice, simulatedPrice, simulatedPrice, 1000, 0);
         }
         // Add today's data
-        series.addBar(ZonedDateTime.now(), Duration.ofDays(1), currentPrice, currentPrice, currentPrice, currentPrice, 1000);
+        series.addBar(ZonedDateTime.now(), currentPrice, currentPrice, currentPrice, currentPrice, 1000, 0);
 
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         RSIIndicator rsi = new RSIIndicator(closePrice, 14);

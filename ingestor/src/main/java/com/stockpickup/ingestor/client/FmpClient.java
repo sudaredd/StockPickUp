@@ -21,7 +21,13 @@ public class FmpClient {
         
         this.webClient = webClientBuilder
                 .baseUrl(baseUrl)
-                .defaultQueryParam("apikey", apiKey)
+                .filter((request, next) -> {
+                    java.net.URI uri = org.springframework.web.util.UriComponentsBuilder.fromUri(request.url())
+                            .queryParam("apikey", apiKey)
+                            .build(true)
+                            .toUri();
+                    return next.exchange(org.springframework.web.reactive.function.client.ClientRequest.from(request).url(uri).build());
+                })
                 .build();
         this.rateLimiter = rateLimiterRegistry.rateLimiter("fmpRateLimiter");
     }
